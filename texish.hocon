@@ -3,5 +3,5 @@ package {
   version = "1.0.0"
   license = "ISC"
   texish = "0.0.4"
-  description = "A talk"
+  description = "Slides for a talk, with handouts and notes"
 }

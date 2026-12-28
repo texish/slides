@@ -194,7 +194,7 @@ For slides that are not as wide, `\set slidewidth {120mm}` gives the form 4:3.
 
 ## Settings and styles
 
-[Styling](https://github.com/texish/texish/blob/v0.0.4/docs/reference/../styling.md) explains the names. `slidesize` is the size of the text, and all other sizes go by it: `\small`, `\large` and the like too.
+[Styling](https://github.com/texish/texish/blob/v0.0.4/docs/styling.md) explains the names. `slidesize` is the size of the text, and all other sizes go by it: `\small`, `\large` and the like too.
 
 | Name | What it is | Default |
 |---|---|---|
