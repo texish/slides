@@ -1,10 +1,23 @@
-module tests.packages.text
+module slides
 
 // The package `slides`: the pages of a talk.
-import tests.layout.assertNear
-import tests.typeset.{Run, start}
 import texish.engine.ImageLibrary
 import texish.layout.{Box, Color, Content, GlyphRun, Image}
+
+import texish.testing.{
+  assertHas,
+  assertNear,
+  drawnText,
+  failing,
+  lengthIn,
+  once,
+  PackageFiles as Beside,
+  Run,
+  runsIn as runsWithin,
+  settled,
+  sheetTexts,
+  start,
+}
 
 private val slideLoad = "\\use{slides}\n"
 

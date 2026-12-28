@@ -6,7 +6,13 @@
 \use{slides}
 ```
 
-It loads [`document`](document.md), so lists, tables, formulas, listings and figures are written as in any document.
+It comes with texish. A project with a manifest names it, with the version that it is set with:
+
+```sh
+texish add slides
+```
+
+It loads [`document`](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/document.md), so lists, tables, formulas, listings and figures are written as in any document.
 
 ## A small talk
 
@@ -188,7 +194,7 @@ For slides that are not as wide, `\set slidewidth {120mm}` gives the form 4:3.
 
 ## Settings and styles
 
-[Styling](../../styling.md) explains the names. `slidesize` is the size of the text, and all other sizes go by it: `\small`, `\large` and the like too.
+[Styling](https://github.com/texish/texish/blob/v0.0.4/docs/reference/../styling.md) explains the names. `slidesize` is the size of the text, and all other sizes go by it: `\small`, `\large` and the like too.
 
 | Name | What it is | Default |
 |---|---|---|
@@ -226,7 +232,7 @@ A length in em goes by the size of the text where it is used, so these grow with
 `\set listindent {2em}` measures it at once, where it stands.
 
 The typeface is Alegreya Sans where the document has not set `\docfont` before `\use{slides}`. The title slide has the styles and spaces of the
-[title of `document`](document.md#the-title-and-the-abstract), and the slide of a section those of its headings. `\sectionsnumbered` is 0; `\def sectionsnumbered {1}` numbers the parts.
+[title of `document`](https://github.com/texish/texish/blob/v0.0.4/docs/reference/packages/document.md#the-title-and-the-abstract), and the slide of a section those of its headings. `\sectionsnumbered` is 0; `\def sectionsnumbered {1}` numbers the parts.
 
 ## Messages
 
