@@ -19,7 +19,7 @@ import texish.testing.{
   start,
 }
 
-private val slideLoad = "\\use{slides}\n"
+private val slideLoad = "\\usepackage{slides}\n"
 
 // A slide with `body` in it, after its options and its title.
 private slide(body: string) -> string = s"\\begin{slide}$body\\end{slide}\n"
@@ -79,7 +79,7 @@ oneSlide()
 @test("the title slide has what is given of the title, the subtitle, the author and the date")
 titleSlides()
   assertEq(
-    slidePages(raw"\title{Lines}\subtitle{Clear}\author{Ann Lee}\date{May}\titleslide"),
+    slidePages(raw"\title{Lines}\subtitle{Clear}\author{Ann Lee}\date{May}\titlepage"),
     [
       "LinesClearAnnLeeMay",
     ],
@@ -91,7 +91,7 @@ sections()
   val talk = slide(raw"[Parts]\tableofcontents") + raw"\section{Bells}" + slide("Ring.")
   assertEq(slidePages(talk), ["1PartsBells2", "Bells", "Bells3Ring."])
   // without slides of their own, the contents lead to the slide that follows
-  assertEq(slidePages(raw"\set sectionslides {off}" + talk), ["1PartsBells2", "Bells2Ring."])
+  assertEq(slidePages(raw"\set sectionslides {false}" + talk), ["1PartsBells2", "Bells2Ring."])
   assertEq(slidePages(raw"\section{Bells}\tableofcontents"), ["Bells", "Bells2ContentsBells1"])
   assertEq(slidePages(raw"\section*{Bells}\tableofcontents"), ["Bells", "Bells2Contents"])
 
@@ -131,19 +131,19 @@ pausesAnywhere()
 @test("\\appear shows its words alone a step later, or from one step to another")
 appearing()
   assertEq(slidePages(slide(raw"a \appear{b} c \appear{d}")), ["1ac", "1abc", "1abcd"])
-  assertEq(slidePages(slide(raw"a \appear from:2 to:2 {b} c")), ["1ac", "1abc", "1ac"])
-  assertEq(slidePages(slide(raw"\appear to:1 {b} c")), ["1bc", "1c"])
-  assertEq(slidePages(slide(raw"\appear from:3 {b} c")), ["1c", "1c", "1bc"])
+  assertEq(slidePages(slide(raw"a \appear[from=2, to=2]{b} c")), ["1ac", "1abc", "1ac"])
+  assertEq(slidePages(slide(raw"\appear[to=1]{b} c")), ["1bc", "1c"])
+  assertEq(slidePages(slide(raw"\appear[from=3]{b} c")), ["1c", "1c", "1bc"])
 
-@test("\\appear from:1 is there from the beginning, after a pause too")
+@test("\\appear[from=1] is there from the beginning, after a pause too")
 appearingFirst()
-  val body = raw"\begin{columns}a \pause b\nextcolumn \appear from:1 {c} d\end{columns}"
+  val body = raw"\begin{columns}a \pause b\nextcolumn \appear[from=1]{c} d\end{columns}"
   assertEq(slidePages(slide(body)), ["1ac", "1abcd"])
 
 @test("a step that would never be seen, and one outside a slide, are refused")
 wrongSteps()
   assertEq(
-    slideRefusal(slide(raw"\appear from:3 to:2 {a}")),
+    slideRefusal(slide(raw"\appear[from=3, to=2]{a}")),
     raw"\appear: it would never be seen, from step 3 to step 2",
   )
   for command in ["pause", "appear"]
@@ -152,10 +152,10 @@ wrongSteps()
       s"\\$command: it is a step of a slide, and there is no slide here",
     )
 
-@test("with steps:on the items of a list come one after another, the first with the slide")
+@test("with steps the items of a list come one after another, the first with the slide")
 listSteps()
   val body = raw"\begin{enumerate}\item a \item b \item c\end{enumerate}"
-  assertEq(slidePages(slide(s" steps:on $body")), ["11.a", "11.a2.b", "11.a2.b3.c"])
+  assertEq(slidePages(slide(s"[steps]$body")), ["11.a", "11.a2.b", "11.a2.b3.c"])
   assertEq(slidePages(slide(body)), ["11.a2.b3.c"])
 
 @test("counters, labels and footnotes of a slide in steps are there once")
@@ -164,24 +164,28 @@ stepsOnce()
     slide(raw"\autoref{b} \pageref{b} x\footnote{next}")
   assertEq(slidePages(talk), ["1BellsOne11.low", "1BellsOne1two21.low2.high", "2Slide11x33.next"])
 
+@test("the mark of a footnote on a slide may be written like an option")
+footnoteMark() =
+  assertEq(slidePages(slide(raw"a\footnote[{b, c=2}]{low}")), ["1ab,c=2b,c=2low"])
+
 @test("columns share the width by the parts given, beside one another")
 columnWidths()
   val across = (160.0 - 26.0) * 72.0 / 25.4
   for (options, gap, part) in [
     ("", 8.0 * 72.0 / 25.4, 0.5),
-    ("widths:{3 1} gap:{20pt}", 20.0, 0.75),
+    ("[widths=3 1, gap=20pt]", 20.0, 0.75),
   ]
     val run =
-      once(slideLoad + slide(s"\\begin{columns} $options {}left\\nextcolumn right\\end{columns}"))
+      once(slideLoad + slide(s"\\begin{columns}$options{}left\\nextcolumn right\\end{columns}"))
     val (left, high) = slidePlace(run, 0, "left")
     val (right, low) = slidePlace(run, 0, "right")
     assertNear(right - left, (across - gap) * part + gap, 0.2)
     assertNear(high, low, 0.01)
 
-@test("columns with place:middle have their middles on one line")
+@test("columns with place=middle have their middles on one line")
 middleColumns()
   body(place: string) -> string = slide(
-    s"\\begin{columns} place:$place \\vbox{\\hbox{a}\\hbox{b}\\hbox{c}}\\nextcolumn d\\end{columns}"
+    s"\\begin{columns}[place=$place]\\vbox{\\hbox{a}\\hbox{b}\\hbox{c}}\\nextcolumn d\\end{columns}"
   )
   val top = once(slideLoad + body("top"))
   assertNear(slidePlace(top, 0, "a").1, slidePlace(top, 0, "d").1, 0.01)
@@ -190,51 +194,54 @@ middleColumns()
 
 @test("wrong columns are refused, by what is wrong with them")
 wrongColumns()
-  columns(rest: string) -> string = slideRefusal(slide(s"\\begin{columns} $rest\\end{columns}"))
+  columns(rest: string) -> string = slideRefusal(slide(s"\\begin{columns}$rest\\end{columns}"))
   assertEq(
-    columns(raw"a\nextcolumn b\nextcolumn c"),
-    raw"\nextcolumn: there are only 2 columns here; widths:{1 1 1} makes three",
+    columns(raw" a\nextcolumn b\nextcolumn c"),
+    raw"\nextcolumn: there are only 2 columns here; widths=1 1 1 makes three",
   )
   for parts in ["3 x", "", "0 0", "-1 2"]
     assertEq(
-      columns(s"widths:{$parts} a"),
-      s"\\begin{columns}: widths: are the parts of the width, as in {3 2}, and not '$parts'",
+      columns(s"[widths={$parts}] a"),
+      s"\\begin{columns}: widths are the parts of the width, as in 3 2, and not '$parts'",
     )
   assertEq(
-    columns("place:left a"),
-    raw"\begin{columns}: place: is top or middle, not 'left'",
+    columns("[place=left] a"),
+    raw"\begin{columns}: place is top or middle, not 'left'",
   )
 
 @test("wrong options of a slide, and a slide in a slide, are refused")
 wrongSlides()
   assertEq(
-    slideRefusal(slide(" place:left a")),
-    raw"\begin{slide}: place: is top or middle, not 'left'",
+    slideRefusal(slide("[place=left] a")),
+    raw"\begin{slide}: place is top or middle, not 'left'",
   )
-  assertEq(slideRefusal(slide(" steps:yes a")), raw"\begin{slide}: steps: is on or off, not 'yes'")
+  assertEq(
+    slideRefusal(slide("[steps=yes] a")),
+    "'yes' is not set; a text in an expression stands in quotes, \"yes\"",
+  )
   assertEq(
     slideRefusal(raw"\begin{slide}a\begin{slide}b"),
     raw"\begin{slide}: a slide cannot be in another; the one before it has no \end{slide}",
   )
 
-@test("place:middle has the text in the middle of what is left under the title")
+@test("place=middle has the text in the middle of what is left under the title")
 middleSlide()
-  placed(options: string) -> real =
-    slidePlace(once(slideLoad + slide(s" $options [Bells] Ring.")), 0, "Ring").1
-  assert(placed("place:middle") > placed("place:top") + 30.0)
+  placed(place: string) -> real =
+    slidePlace(once(slideLoad + slide(s"[Bells, place=$place] Ring.")), 0, "Ring").1
+  assert(placed("middle") > placed("top") + 30.0)
   assertNear(
     slidePlace(
       once(slideLoad + raw"\set slideplace {middle}" + slide("[Bells] Ring.")),
       0,
       "Ring",
     ).1,
-    placed("place:middle"),
+    placed("middle"),
     0.01,
   )
 
 @test("a picture is larger than the slide or as large, and the words are on it at its foot")
 pictureSlide()
-  val talk = slide(" picture:{scripts/lighthouse.jpg} [Cape] Lit.")
+  val talk = slide("[Cape, picture=scripts/lighthouse.jpg] Lit.")
   val run = withPhotos(talk)
   assertEq(run.sheets.map(drawnText), ["CapeLit."])
   assert(slidePlace(run, 0, "Cape").1 > run.sheets(0).height / 2.0)
@@ -249,8 +256,8 @@ tooMuch()
   assertHas(said(0), "pt high, and there is room for ")
   assertHas(slideWarnings(slide(s"\\vbox{$rows}"))(0), raw"\begin{slide}: slide 1 has")
   assertHas(
-    slideWarnings(s"\\title{$rows\\vbox{$rows}}\\titleslide").mkString(" "),
-    raw"\titleslide: slide 1 has",
+    slideWarnings(s"\\title{$rows\\vbox{$rows}}\\titlepage").mkString(" "),
+    raw"\titlepage: slide 1 has",
   )
   assertEq(slideWarnings(slide("[Bells] a")), [])
 
@@ -265,28 +272,28 @@ notesTakeRoom()
 
 @test("a handout has each slide once, with all of it")
 handout()
-  val talk = raw"\set slideoutput {handout}" + slide(raw"a \pause b \notes{Bell.}") + slide("c")
+  val talk = raw"\set slideoutput {handout}" + slide(raw"a \pause b \note{Bell.}") + slide("c")
   assertEq(slidePages(talk), ["1ab", "2c"])
   // it may be set before the package is loaded
   val before = "\\set slideoutput {handout}\n" + slideLoad + slide(raw"a \pause b")
   assertEq(sheetTexts(settled(before)), ["1ab"])
 
-@test("a sheet of notes has the slide, and under it what \\notes says there or before it")
+@test("a sheet of notes has the slide, and under it what \\note says there or before it")
 notePages()
-  val talk = raw"\notes{Dim.}" + slide(raw"a \pause b \notes{Bell.}\notes{Lamp.}") + slide("c")
+  val talk = raw"\note{Dim.}" + slide(raw"a \pause b \note{Bell.}\note{Lamp.}") + slide("c")
   assertEq(slidePages(raw"\set slideoutput {notes}" + talk), ["1abDim.Bell.Lamp.1", "2c2"])
   assertEq(slidePages(talk), ["1a", "1ab", "2c"])
 
 @test("text after a slide with a picture is in the color of the talk again")
 afterPicture()
-  val run = withPhotos(slide(" picture:{scripts/lighthouse.jpg} Lit.") + "\nafter\n\n")
+  val run = withPhotos(slide("[picture=scripts/lighthouse.jpg] Lit.") + "\nafter\n\n")
   assertEq(slideRun(run.sheets(1), "after").color.hex, "#22303c")
 
 @test("the number of a sheet of notes is in the ink of the sheet, whatever the slide on it is")
 notesInk()
   val dark = "\\set slidefill {black}\\set slidecolor {white}\\set slidequietcolor {#dddddd}"
-  val lit = slide(" picture:{scripts/lighthouse.jpg} Lit.")
-  for source in [lit, dark + slide("a"), dark + raw"\section{Part}", dark + raw"\titleslide "]
+  val lit = slide("[picture=scripts/lighthouse.jpg] Lit.")
+  for source in [lit, dark + slide("a"), dark + raw"\section{Part}", dark + raw"\titlepage "]
     val run = withPhotos(raw"\set slideoutput {notes}" + source)
     val number = runsWithin(run.sheets(0)).last
     assertEq((number.text, number.color.hex), ("1", "#0000009e"), source)
@@ -294,7 +301,7 @@ notesInk()
 @test("a page that is no slide has its number in the color of the talk")
 workInk()
   val dark = "\\set slidefill {black}\\set slidecolor {white}"
-  for before in [slide("a"), raw"\section{Part}", slide(" picture:{scripts/lighthouse.jpg} Lit.")]
+  for before in [slide("a"), raw"\section{Part}", slide("[picture=scripts/lighthouse.jpg] Lit.")]
     val run = withPhotos(dark + before + "\nlist of works\n\n" + slide("b"))
     assertEq(slideRun(run.sheets(1), "2").color.hex, "#ffffff9e", before)
 
@@ -336,7 +343,7 @@ emOfPackages()
     ("chemistry", "chemistrywedgewidth", 0.3),
     ("resume", "resumecontactsep", 0.45),
   ]
-    val source = s"\\use{$package}\\font lmroman 20 regular\\set got = {$name + 0pt}x"
+    val source = s"\\usepackage{$package}\\setmainfont{Latin Modern Roman}\\fontsize{20}\\set got = {$name + 0pt}x"
     assertNear(lengthIn(once(source), "got"), em * 20.0)
 
 @test("an output there is none of is refused")
@@ -367,7 +374,7 @@ pauseAfterItem()
     (raw"\begin{enumerate}\item a \item \pause b\end{enumerate}", ["11.a", "11.a2.b"]),
     (raw"\begin{enumerate}\item \pause a \item \pause b\end{enumerate}", ["1", "11.a", "11.a2.b"]),
     (raw"\begin{enumerate}\item a \item \appear{b}\end{enumerate}", ["11.a", "11.a2.b"]),
-    (raw"\begin{enumerate}\item a \item \appear from:1 to:1 {b}\end{enumerate}", ["11.a2.b", "11.a"]),
+    (raw"\begin{enumerate}\item a \item \appear[from=1, to=1]{b}\end{enumerate}", ["11.a2.b", "11.a"]),
     // a term is text, and what is said of it may come later
     (raw"\begin{description}\item[A] \pause a\end{description}", ["1A", "1Aa"]),
     (raw"\begin{enumerate}\item a \item b \pause c\end{enumerate}", ["11.a2.b", "11.a2.bc"]),

@@ -1,27 +1,27 @@
 // slides — pages for a talk, 16:9, in large type. A whole talk:
 //
-//     \use{slides}
+//     \usepackage{slides}
 //     \title{When Lines Are Clear} \author{Ann Lee}
-//     \titleslide
+//     \titlepage
 //     \begin{slide}[Four beats ask]
-//     Ash rings, \pause and Birch answers. \notes{Ring the bell here.}
+//     Ash rings, \pause and Birch answers. \note{Ring the bell here.}
 //     \end{slide}
 //
 // It loads the package document, so lists, tables, formulas, listings and all else are written as in any document.
 //
 // THE SLIDES
 //
-//     \titleslide                             the title, with \subtitle, \author and \date where they are given
+//     \titlepage                              the title, with \subtitle, \author and \date where they are given
 //     \section{Bells}                         a slide with the name of a part of the talk, which is in the contents and
-//                                             at the foot of the slides after it. \set sectionslides {off} leaves the slide out
-//     \begin{slide}[title] … \end{slide}      a slide, with a title or without one. Its options stand before the title:
-//         picture:{sea.jpg}                   the picture fills the slide, cut where it is too wide or too high, and the title
-//                                             and the words stand on it, at its foot. \titleslide has this too
-//         place:middle                        the text in the middle of the height that is left, and not at the top
-//         steps:on                            the items of its lists come one after another
+//                                             at the foot of the slides after it. \set sectionslides {false} leaves the slide out
+//     \begin{slide}[title] … \end{slide}      a slide, with a title or without one, which is first where it has options too:
+//         picture=sea.jpg                     the picture fills the slide, cut where it is too wide or too high, and the title
+//                                             and the words stand on it, at its foot. \titlepage has this too
+//         place=middle                        the text in the middle of the height that is left, and not at the top
+//         steps                               the items of its lists come one after another
 //     \begin{columns} … \nextcolumn … \end{columns}
-//                                             columns side by side. widths:{3 2} are the parts of the width that they
-//                                             take, as many as there are columns; gap: is between them, and place:middle
+//                                             columns side by side. widths=3 2 are the parts of the width that they
+//                                             take, as many as there are columns; gap= is between them, and place=middle
 //                                             has their middles on one line
 //     \tableofcontents                        the parts of the talk, in a slide or as one
 //
@@ -30,50 +30,50 @@
 //
 //     \pause                                  what comes after it on the slide appears one step later
 //     \appear{…}                              only this appears a step later
-//     \appear from:2 to:3 {…}                 this is there from the second step to the third
+//     \appear[from=2, to=3]{…}                this is there from the second step to the third
 //
-//     \appear from:1 {…}                      this is there from the beginning, though it stands after a \pause, as in the
+//     \appear[from=1]{…}                      this is there from the beginning, though it stands after a \pause, as in the
 //                                             second of two columns
 //
 // They may stand in a list, a table, a formula, a column or a drawing.
 //
 // WHAT IS PRINTED is chosen by slideoutput, which may be set before the package is loaded. So a file of two lines beside the talk,
-// \set slideoutput {handout} and \include{talk.texish}, prints it another way:
+// \set slideoutput {handout} and \input{talk}, prints it another way:
 //
 //     screen      the slides, step by step
-//     handout     each slide once, with all that is on it at its last step. \arrange nup rows:3 cols:2 before the first of
+//     handout     each slide once, with all that is on it at its last step. \arrange nup[rows=3, cols=2] before the first of
 //                 them puts six on a sheet
-//     notes       a sheet of paper for each slide, with the slide and under it what \notes{…} says there
+//     notes       a sheet of paper for each slide, with the slide and under it what \note{…} says there
 //
 // A LOOK OF ITS OWN takes a few lines, in the document or in a theme beside it (docs/styling.md):
 //
 //     \set slidefill {#16213a}
 //     \set slidecolor {#f4efe4}
 //     \set slideaccentcolor {#f2b134}
-//     \def headingfont {cinzel}
+//     \setfontfamily\headingfont{Cinzel}
 //     \set codetheme {onedark}
 //
 // A slide with more on it than it has room for is named in a warning, with how much it is.
 
-// The typeface of slides, where the document has not chosen one before.
-\ifx\docfont\undefined\def docfont {alegreyasans}\fi
-\use{document}
+// The typeface of slides, where the document has not chosen one.
+\setmainfont{Alegreya Sans}
+\usepackage{document}
 
 // ---- Messages --------------------------------------------------------------------
 // They stand before \codesyntax, after which the spaces in them would not be printed.
-\def slideSayChoice command name value a b {\error{\chr{92}\command: \name is \a or \b, not '\value'}}
-\def slideSayOutput {\error{slideoutput is screen, handout or notes, not '\slideoutput'}}
-\def slideSayNested command {\error{\chr{92}\command: a slide cannot be in another; the one before it has no \chr{92}end\{slide\}}}
-\def slideSaySection {\error{\chr{92}section: it is a slide of its own, and stands between two slides; a heading in a slide is \chr{92}section*}}
-\def slideSayNoSlide command {\error{\chr{92}\command: it is a step of a slide, and there is no slide here}}
-\def slideSayNeverSeen first until {\error{\chr{92}appear: it would never be seen, from step \first{} to step \until}}
-\def slideSayColumns count {\error{\chr{92}nextcolumn: there are only \count{} columns here; widths:\{1 1 1\} makes three}}
-\def slideSayWidths parts {\error{\chr{92}begin\{columns\}: widths: are the parts of the width, as in \{3 2\}, and not '\parts'}}
-\def slideSayTooMuch {\warning{\slideNamed: slide \slideNumber{} has too much on it; it is \slideHas{}pt high, and there is room for \slideMay{}pt}}
+\newcommand{\slideSayChoice}[command, name, value, a, b]{\error{\chr{92}\command: \name is \a or \b, not '\value'}}
+\newcommand{\slideSayOutput}{\error{slideoutput is screen, handout or notes, not '\slideoutput'}}
+\newcommand{\slideSayNested}[command]{\error{\chr{92}\command: a slide cannot be in another; the one before it has no \chr{92}end\{slide\}}}
+\newcommand{\slideSaySection}{\error{\chr{92}section: it is a slide of its own, and stands between two slides; a heading in a slide is \chr{92}section*}}
+\newcommand{\slideSayNoSlide}[command]{\error{\chr{92}\command: it is a step of a slide, and there is no slide here}}
+\newcommand{\slideSayNeverSeen}[first, until]{\error{\chr{92}appear: it would never be seen, from step \first{} to step \until}}
+\newcommand{\slideSayColumns}[count]{\error{\chr{92}nextcolumn: there are only \count{} columns here; widths=1 1 1 makes three}}
+\newcommand{\slideSayWidths}[parts]{\error{\chr{92}begin\{columns\}: widths are the parts of the width, as in 3 2, and not '\parts'}}
+\newcommand{\slideSayTooMuch}{\warning{\slideNamed: slide \slideNumber{} has too much on it; it is \slideHas{}pt high, and there is room for \slideMay{}pt}}
 
 \codesyntax
 
-// ---- Configuration (override with \set after \use, a style or a layout by defining it again) ----
+// ---- Configuration (override with \set after \usepackage, a style or a layout by defining it again) ----
 \if {not given(slideoutput)}\set slideoutput {screen}\fi
 
 \set slidewidth {160mm}                      // the size of a slide. It only counts beside that of the type: 120mm is 4:3
@@ -91,83 +91,83 @@
 \set slidepicturefill {black}                // what the picture fades to under them
 
 \set slidesize {14pt}                        // the size of the text, which \small, \large and the like go by
-\def slidestyle {\font \docfont \slidesize regular\fontfeatures{lnum}\color{\slidecolor}\set baselineskip = {1.3 * slidesize}}
-\def slidetitlestyle {\font \headingfont {1.5 * slidesize} bold\fontfeatures{lnum}\color{\slidecolor}}
+\newcommand{\slidestyle}{\normalfont\fontsize{\slidesize}\set baselineskip = {1.3 * slidesize}\addfontfeatures{Numbers=Lining}\color{\slidecolor}}
+\newcommand{\slidetitlestyle}{\normalfont\headingfont\fontsize{1.5 * slidesize}\bfseries\addfontfeatures{Numbers=Lining}\color{\slidecolor}}
 \set slidetitlesep {7.5mm}                     // from the title to the text
-\def slidetitlelayout title {\leftpar{\inplace\slidetitlestyle\title}}
+\newcommand{\slidetitlelayout}[title]{\leftpar{\inplace\slidetitlestyle\title}}
 \set slideplace {top}                        // where the text is, top or middle
 
-\def slidefootstyle {\font \docfont {0.68 * slidesize} regular\fontfeatures{lnum}\slideQuiet}
-\def slidefootlayout section num {\section\hfil\num}
+\newcommand{\slidefootstyle}{\normalfont\fontsize{0.68 * slidesize}\addfontfeatures{Numbers=Lining}\slideQuiet}
+\newcommand{\slidefootlayout}[section, num]{\section\hfil\num}
 
 \set slidecolumngap {8mm}
 // The lengths of the text are in em and measured where they are used, so they go by the size of the text there. One that is
-// given with \set is measured where that stands: \set listindent {20pt}, but \def listindent {1.5em}.
-\def slideparagraphsep {0.55em}              // between two paragraphs
+// given with \set is measured where that stands: \set listindent {20pt}, but \renewcommand{\listindent}{1.5em}.
+\newcommand{\slideparagraphsep}{0.55em}              // between two paragraphs
 
-\set sectionslides {on}
+\set sectionslides {true}
 
 // Those of document, for slides.
-\def titlestyle {\font \headingfont {2.3 * slidesize} bold\fontfeatures{lnum}\color{\slidecolor}}
-\def subtitlestyle {\font \docfont {1.3 * slidesize} regular\color{\slidecolor}}
-\def authorstyle {\font \docfont \slidesize regular\color{\slidecolor}}
-\def datestyle {\font \docfont \slidesize regular\fontfeatures{lnum}\slideQuiet}
+\renewcommand{\titlestyle}{\normalfont\headingfont\fontsize{2.3 * slidesize}\bfseries\addfontfeatures{Numbers=Lining}\color{\slidecolor}}
+\renewcommand{\subtitlestyle}{\normalfont\fontsize{1.3 * slidesize}\color{\slidecolor}}
+\renewcommand{\authorstyle}{\normalfont\fontsize{\slidesize}\color{\slidecolor}}
+\renewcommand{\datestyle}{\normalfont\fontsize{\slidesize}\addfontfeatures{Numbers=Lining}\slideQuiet}
 \set titlesep {4mm}
 \set subtitlesep {9mm}
 \set authorsep {1mm}
-\def titleblocklayout title subtitle author date {
+\renewcommand{\titleblocklayout}[title, subtitle, author, date]{
   \leftpar{\inplace\titlestyle\title}
-  \ifwritten{\subtitle}{\vskip\titlesep\leftpar{\inplace\subtitlestyle\subtitle}}{}
-  \vskip\subtitlesep
+  \ifwritten{\subtitle}{\vspace{\titlesep}\leftpar{\inplace\subtitlestyle\subtitle}}{}
+  \vspace{\subtitlesep}
   \ifwritten{\author}{\leftpar{\inplace\authorstyle\author}}{}
-  \ifwritten{\date}{\vskip\authorsep\leftpar{\inplace\datestyle\date}}{}
+  \ifwritten{\date}{\vspace{\authorsep}\leftpar{\inplace\datestyle\date}}{}
 }
-\def sectionstyle {\font \headingfont {2 * slidesize} bold\fontfeatures{lnum}\color{\slidecolor}}
-\def sectionnumberstyle {\color{\slideaccentcolor}}
-\def sectionsnumbered {0}
-\def sectionlayout num title {
+\renewcommand{\sectionstyle}{\normalfont\headingfont\fontsize{2 * slidesize}\bfseries\addfontfeatures{Numbers=Lining}\color{\slidecolor}}
+\renewcommand{\sectionnumberstyle}{\color{\slideaccentcolor}}
+\renewcommand{\sectionsnumbered}{0}
+\renewcommand{\sectionlayout}[num, title]{
   \slideBar
-  \vskip 5mm
-  \leftpar{\inplace\sectionstyle\if {given(num)}\headinghang{\hbox{\inplace\sectionnumberstyle\num}\hskip\sectionnumbersep}\fi\title}
+  \vspace{5mm}
+  \leftpar{\inplace\sectionstyle\if {given(num)}\headinghang{\hbox{\inplace\sectionnumberstyle\num}\hspace{\sectionnumbersep}}\fi\title}
 }
 // The short bar over the name of a section.
-\def slideBar {\hbox{\color{\slideaccentcolor}\vrule width:14mm height:1.2mm depth:0pt}}
+\newcommand{\slideBar}{\hbox{\color{\slideaccentcolor}\rule{14mm}{1.2mm}}}
 
-\def itemizelabeli {\slideBullet{0.32}}
-\def itemizelabelii {\slideBullet{0.24}}
+\renewcommand{\labelitemi}{\slideBullet{0.32}}
+\renewcommand{\labelitemii}{\slideBullet{0.24}}
 // A disc, in parts of the size of the text, at the middle of its small letters.
-\def slideBullet part= {\raise{0.24em - part * 0.5em}\hbox{\picture{\nostroke\fill{\slideaccentcolor}\circle{{part * 0.5em} {part * 0.5em} {part * 0.5em}}}}}
-\def itemlabelstyle {\color{\slideaccentcolor}}
-\def listindent {1.25em}
+\newcommand{\slideBullet}[part: value]{\raise{0.24em - part * 0.5em}\hbox{\picture{\nostroke\fill{\slideaccentcolor}\circle{{part * 0.5em} {part * 0.5em} {part * 0.5em}}}}}
+\renewcommand{\itemlabelstyle}{\color{\slideaccentcolor}}
+\renewcommand{\listindent}{1.25em}
 \set itemsep {0pt}                          // beside slideparagraphsep
-\def subitemsep {-0.3em}
-\def sublistabove {0.25em}
-\def sublistbelow {0.25em}
-\def listabove {0.55em}
-\def listbelow {0.55em}
-\def captionstyle {\footnotesize\slideQuiet}
-\def captionlayout name num title {\captionpar{\inplace\captionstyle\title}}
-\set captionabove {6pt}
-\set captionbelow {6pt}
+\renewcommand{\subitemsep}{-0.3em}
+\renewcommand{\sublistabove}{0.25em}
+\renewcommand{\sublistbelow}{0.25em}
+\renewcommand{\listabove}{0.55em}
+\renewcommand{\listbelow}{0.55em}
+\renewcommand{\captionstyle}{\footnotesize\slideQuiet}
+\renewcommand{\captionlayout}[name, num, title]{\captionpar{\inplace\captionstyle\title}}
+\set abovecaptionskip {6pt}
+\set belowcaptionskip {6pt}
 
 // The contents are the names of the sections, with the number of the slide of each.
-\def contentssectionabove {0.5em}
-\def contentssectionlayout num title page {
-  \hbox to:\hsize order:line {\if {given(num)}{\color{\slideaccentcolor}\num}\hskip\contentssectionnumbersep\fi\title\hfil{\slideQuiet\page}}
+\renewcommand{\contentssectionabove}{0.5em}
+\renewcommand{\contentssectionlayout}[num, title, page]{
+  \hbox[to={\hsize}, order=line]{\if {given(num)}{\color{\slideaccentcolor}\num}\hspace{\contentssectionnumbersep}\fi\title\hfil{\slideQuiet\page}}
 }
 
 // Sizes go by that of the text.
-\def tiny {\slideSize{0.5}}
-\def scriptsize {\slideSize{0.6}}
-\def footnotesize {\slideSize{0.72}}
-\def small {\slideSize{0.85}}
-\def normalsize {\slideSize{1}}
-\def large {\slideSize{1.2}}
-\def Large {\slideSize{1.5}}
-\def LARGE {\slideSize{1.8}}
-\def huge {\slideSize{2.3}}
-\def Huge {\slideSize{3}}
-\def slideSize part= {\fontsize{\the{part * slidesize}}}
+\renewcommand{\tiny}{\slideSize{0.5}}
+\renewcommand{\scriptsize}{\slideSize{0.6}}
+\renewcommand{\footnotesize}{\slideSize{0.72}}
+\renewcommand{\small}{\slideSize{0.85}}
+\renewcommand{\normalsize}{\slideSize{1}}
+\renewcommand{\large}{\slideSize{1.2}}
+\renewcommand{\Large}{\slideSize{1.5}}
+\renewcommand{\LARGE}{\slideSize{1.8}}
+\renewcommand{\huge}{\slideSize{2.3}}
+\renewcommand{\Huge}{\slideSize{3}}
+\newcommand{\slideSize}[part: value]{\fontsize{\the{part * slidesize}}}
 
 \set codesize {11.5}
 \set codeleading {15.5}
@@ -178,12 +178,12 @@
 \set slidenotesmargin {22mm}
 \set slidenotessep {9mm}                     // from the slide to the notes
 \set slidenotesrulecolor {#b8b8b8}           // the line around the slide
-\def slidenotesstyle {\font \docfont 13 regular\fontfeatures{lnum}\color{black}}
+\newcommand{\slidenotesstyle}{\normalfont\fontsize{13}\addfontfeatures{Numbers=Lining}\color{black}}
 
 // ---- Words -----------------------------------------------------------------------
-\def slidename {Slide}                       // what \autoref calls one
-\def alert words {{\color{\slideaccentcolor}\words}}
-\def slideQuiet {\if {slidequietcolor = "auto"}\color[0.62]{\slidecolor}\else\color{\slidequietcolor}\fi}
+\newcommand{\slidename}{Slide}                       // what \autoref calls one
+\newcommand{\alert}[words]{{\color{\slideaccentcolor}\words}}
+\newcommand{\slideQuiet}{\if {slidequietcolor = "auto"}\color[opacity=0.62]{\slidecolor}\else\color{\slidequietcolor}\fi}
 
 // ---- The state of the talk -------------------------------------------------------
 \set slideNumber {0}
@@ -197,33 +197,33 @@
 // A page that is no slide, as a list of works that goes on over several, has its number at its foot.
 // It is in the color of the document there, which is that of the slides, and on a sheet of notes that of the sheet's ink: what
 // the slide on the sheet has does not count for it.
-\def footline {\if {slideShown = 0}\hfil{\slideFootInk\inplace\slidefootstyle\thepage}\fi}
-\def slideFootInk {
+\renewcommand{\footline}{\if {slideShown = 0}\hfil{\slideFootInk\inplace\slidefootstyle\thepage}\fi}
+\newcommand{\slideFootInk}{
   \keep\set slidecolor {\thecolor}
   \if {slideoutput = "notes"}\keep\set slidequietcolor {auto}\fi
 }
 
-\def slideChoice command name value a b {
+\newcommand{\slideChoice}[command, name, value, a, b]{
   \if {value != a and value != b}\slideSayChoice{\command}{\name}{\value}{\a}{\b}\fi
 }
 
 // ---- The paper -------------------------------------------------------------------
-\def slidePaper {
+\newcommand{\slidePaper}{
   \if {slideoutput != "screen" and slideoutput != "handout" and slideoutput != "notes"}
     \slideSayOutput
   \fi
   \if {slideoutput = "notes"}
-    \geometry paper:{\slidenotespaper} margin:{\the{slidenotesmargin}}
+    \geometry{paper={\slidenotespaper}, margin={\the{slidenotesmargin}}}
     \global\set slideNotesWidth {\hsize}
   \else
-    \geometry paperwidth:{\the{slidewidth}} paperheight:{\the{slideheight}} left:{\the{slidemargin}} right:{\the{slidemargin}} top:{\the{slideabove}} bottom:{\the{slidebelow}}
+    \geometry{paperwidth={\the{slidewidth}}, paperheight={\the{slideheight}}, left={\the{slidemargin}}, right={\the{slidemargin}}, top={\the{slideabove}}, bottom={\the{slidebelow}}}
   \fi
   \global\set topskip {0pt}
   \global\set slideReady {1}
 }
 
 // Begins a slide: what stands before it outside of any goes to a page of its own.
-\def slideBegin command {
+\newcommand{\slideBegin}[command]{
   \if {slideInside}\slideSayNested{\command}\fi
   \if {slideReady}\par\if {pageroom < vsize}\newpage\fi\else\slidePaper\fi
   \pagecolor{\slidefill}
@@ -236,7 +236,7 @@
 
 // What holds in a slide, for the box of its text and of its title. Its colors are those of words on a picture where one
 // fills it.
-\def slideColors {
+\newcommand{\slideColors}{
   \keep\set slideColorAfter {\slidecolor}
   \if {given(slideFile)}
     \keep\set slidecolor {\slidepicturecolor}
@@ -245,8 +245,8 @@
 }
 // Footnotes and the rule over them are in the color of the document: that of the slide they stand on, or of the ink on
 // a sheet of notes.
-\def slideInk {\if {slideoutput = "notes"}\global\color{black}\else\global\color{\slidecolor}\fi}
-\def slideMeasure {
+\newcommand{\slideInk}{\if {slideoutput = "notes"}\global\color{black}\else\global\color{\slidecolor}\fi}
+\newcommand{\slideMeasure}{
   \set hsize = {slidewidth - 2 * slidemargin}
   \set parindent {0}
   \inplace\slidestyle
@@ -255,43 +255,42 @@
 }
 
 // ---- The slide -------------------------------------------------------------------
-\newenvironment slide [title words:] [picture file:] [place where:\slideplace] [steps each:off] {
+\newenvironment{slide}[title words=, picture file=, place where=\slideplace, steps each=false]{
   \slideBegin{begin\{slide\}}
-  \slideChoice{begin\{slide\}}{place:}{\where}{top}{middle}
-  \slideChoice{begin\{slide\}}{steps:}{\each}{on}{off}
+  \slideChoice{begin\{slide\}}{place}{\where}{top}{middle}
   \set slideFile {\file}
   \set slideWhere {\where}
   \set slideKind {text}
   \set slideInside {1}
   \set slideTitled {\ifwritten{\words}{1}{0}}
-  \def slideWords {\words}
+  \newcommand{\slideWords}{\words}
   \slideColors
   \slideInk
   \headinglabel{\the{slideNumber}}{\slidename}{\words}{}
-  \if {each = "on"}
+  \if {each}
     \set slideItems {0}
-    \let slideItem \item
-    \def item {\slideItemStep\slideItem}
+    \let\slideItem\item
+    \renewcommand{\item}{\slideItemStep\slideItem}
   \fi
-  \def bibheading {}
-  \def glossaryheading {}
+  \newcommand{\bibheading}{}
+  \newcommand{\glossaryheading}{}
   \beginvbox slideBody
   \slideMeasure
   \noindent\par
-} {
+}{
   \par
   \endvbox
   \slideShow
 }
 
 // The first item of a slide is there from the beginning, and each of the others a step after the one before it.
-\def slideItemStep {
+\newcommand{\slideItemStep}{
   \if {slideItems}\pause\fi
   \keep\set slideItems {1}
 }
 
-\def titleslide [picture file:] {
-  \slideBegin{titleslide}
+\newcommand{\titlepage}[picture file=]{
+  \slideBegin{titlepage}
   \set slideFile {\file}
   \set slideWhere {top}
   \set slideKind {title}
@@ -311,9 +310,9 @@
   }
   \slideShow
 }
-\def maketitle {\titleslide}
+\renewcommand{\maketitle}{\titlepage}
 
-\def section * [short:] t {
+\renewcommand{\section}[*, short=, t]{
   \if {slideInside}
     \if {not star}\slideSaySection\fi
     \par{\bfseries\color{\slideaccentcolor}\noindent\t\par}
@@ -326,7 +325,7 @@
     \fi
     \global\set slideSection {\currentlabelname}
     \if {not star}\global\set slideListed {1}\global\set slideListedNumber {\currentlabel}\fi
-    \if {sectionslides = "on"}
+    \if {sectionslides}
       \slideBegin{section}
       \slideInk
       \set slideFile {}
@@ -344,7 +343,7 @@
   \fi
 }
 
-\def tableofcontents {
+\renewcommand{\tableofcontents}{
   \if {slideInside}
     \listentries{contents}
   \else
@@ -355,20 +354,20 @@
 // ---- Steps -----------------------------------------------------------------------
 // slideStep is the step from which on what is written is seen, slideNext the last that something was given in its turn,
 // and slideLast the last there is.
-\def slideTurn {
+\newcommand{\slideTurn}{
   \global\set slideNext = {slideNext + 1}
   \global\set slideLast = {max(slideLast, slideNext)}
 }
-\def slideNeeded command {
+\newcommand{\slideNeeded}[command]{
   \if {slideInside = 0}\slideSayNoSlide{\command}\fi
 }
-\def pause {
+\newcommand{\pause}{
   \slideNeeded{pause}
   \slideTurn
   \global\set slideStep {\slideNext}
-  \stepmark from:\slideStep
+  \stepmark[from={\slideStep}]
 }
-\def appear [from first:] [to until:] words {
+\newcommand{\appear}[from first=, to until=, words]{
   \slideNeeded{appear}
   \if {not given(first) and not given(until)}
     \slideTurn
@@ -379,31 +378,31 @@
   \if {given(until)}
     \if {until < first}\slideSayNeverSeen{\the{first}}{\the{until}}\fi
     \global\set slideLast = {max(slideLast, until + 1)}
-    \stepmark from:\first to:\until
+    \stepmark[from={\first}, to={\until}]
   \else
-    \stepmark from:\first
+    \stepmark[from={\first}]
   \fi
   \words
-  \stepmark from:\slideStep
+  \stepmark[from={\slideStep}]
 }
 
 // ---- Footnotes -------------------------------------------------------------------
 // They stand under the text of the slide, on the page. slideNoteRoom is the height that they take there, as the lines
 // their words fill, so that what has too little room left above them is known.
-\let slideNote \footnote
-\def footnote [mark] words {
+\let\slideNote\footnote
+\renewcommand{\footnote}[mark=, words]{
   \if {slideInside and slideoutput != "notes"}
     \if {slideNoteRoom = 0}\global\set slideNoteRoom = {footnotesep + 9pt}\fi
     \set slideNoteSize = {slidesize * footnotescale}
     \set slideNoteWide {\widthof{0. \words}}
     \global\set slideNoteRoom = {slideNoteRoom + ceil(slideNoteWide * footnotescale / (slidewidth - 2 * slidemargin)) * slideNoteSize * footnoteleading}
   \fi
-  \if {given(mark)}\slideNote[\mark]{\words}\else\slideNote{\words}\fi
+  \if {given(mark)}\slideNote[{\mark}]{\words}\else\slideNote{\words}\fi
 }
 
 // ---- Columns ---------------------------------------------------------------------
-\newenvironment columns [widths parts:{1 1}] [gap between=slidecolumngap] [place where:top] {
-  \slideChoice{begin\{columns\}}{place:}{\where}{top}{middle}
+\newenvironment{columns}[widths parts=1 1, gap between: value = slidecolumngap, place where=top]{
+  \slideChoice{begin\{columns\}}{place}{\where}{top}{middle}
   \beginblock
   \blockspace\listabove
   \set slideParts {\seq{}}
@@ -422,13 +421,13 @@
   \setbox slideRow \hbox{}
   \set slideTallest {0pt}
   \slideColumnBegin
-} {
+}{
   \slideColumnEnd
   \noindent\box slideRow\par
   \blockspace\listbelow
   \endparenv
 }
-\def slideColumnBegin {
+\newcommand{\slideColumnBegin}{
   \beginvbox slideTopBox
   \set hsize = {slideRoom * slideParts[slideColumn] / slidePartsSum}
   \set leftskip {0pt}
@@ -437,23 +436,23 @@
 // \slideTop makes the box slideTopBox one whose reference point is the height of a capital under its top, where the baseline
 // of its first line is when it begins with text. So what begins with a picture has its top level with the letters beside it.
 // slideLead is that height.
-\def slideTop {
+\newcommand{\slideTop}{
   \setbox slideCapital \hbox{H}
   \keep\set slideLead {\ht slideCapital}
   \setbox slideAsText \vtop{\unvbox slideTopBox}
   \if {ht("slideAsText") > 1.5 * slideLead}
-    \setbox slideTopBox \vtop{\hbox{\vrule width:0pt height:\slideLead depth:0pt}\nointerlineskip\kern{-slideLead}\box slideAsText}
+    \setbox slideTopBox \vtop{\hbox{\rule{0pt}{\slideLead}}\nointerlineskip\kern{-slideLead}\box slideAsText}
   \else
     \setbox slideTopBox \box slideAsText
   \fi
 }
-\def slideColumnEnd {
+\newcommand{\slideColumnEnd}{
   \par
   \endvbox
   \if {slideColumnPlace = "top"}\slideTop\else\setbox slideTopBox \hbox{$\vcenter{\box slideTopBox}$}\fi
-  \setbox slideRow \hbox{\unhbox slideRow\if {slideColumn > 1}\hskip\slideGap\fi\hbox to:{slideRoom * slideParts[slideColumn] / slidePartsSum}{\box slideTopBox\hss}}
+  \setbox slideRow \hbox{\unhbox slideRow\if {slideColumn > 1}\hspace{\slideGap}\fi\hbox[to=slideRoom * slideParts[slideColumn] / slidePartsSum]{\box slideTopBox\hss}}
 }
-\def nextcolumn {
+\newcommand{\nextcolumn}{
   \slideColumnEnd
   \keep\set slideColumn = {slideColumn + 1}
   \if {slideColumn > size(slideParts)}
@@ -463,7 +462,7 @@
 }
 
 // ---- Notes -----------------------------------------------------------------------
-\def notes words {
+\newcommand{\note}[words]{
   \if {slideoutput = "notes"}
     \if {slideReady = 0}\slidePaper\fi
     \global\setbox slideNotes \vbox{
@@ -481,7 +480,7 @@
 
 // ---- Putting a slide together ----------------------------------------------------
 // slideBody has the text. slideY is how far down the slide the top of the text is.
-\def slideShow {
+\newcommand{\slideShow}{
   \set slideWide = {slidewidth - 2 * slidemargin}
   \set slideY = {slideabove}
   \if {slideTitled}
@@ -518,11 +517,11 @@
   \if {given(slideFile) and slideoutput != "notes"}\global\color{\slideColorAfter}\fi
 }
 
-\def slideCheck {
+\newcommand{\slideCheck}{
   \if {slideHigh > slideRoomDown + 0.5}
     \set slideNamed {\chr{92}begin\{slide\}}
     \if {slideTitled}\set slideNamed {\chr{92}begin\{slide\}[\currentlabelname]}\fi
-    \if {slideKind = "title"}\set slideNamed {\chr{92}titleslide}\fi
+    \if {slideKind = "title"}\set slideNamed {\chr{92}titlepage}\fi
     \if {slideKind = "section"}\set slideNamed {\chr{92}section\{\currentlabelname\}}\fi
     \set slideHas = {round(slideHigh / 1pt, 0)}
     \set slideMay = {round(slideRoomDown / 1pt, 0)}
@@ -531,42 +530,42 @@
 }
 
 // A slide as a picture as large as it is. The foot comes before the text, so that no step of the text is one of the foot.
-\def slideCanvasPicture {
-  \picture width:{slidewidth} height:{slideheight} cut:0pt {
+\newcommand{\slideCanvasPicture}{
+  \picture[width=slidewidth, height=slideheight, cut=0pt]{
     \nostroke
     \fill{\slidefill}\rect{0 0 \slidewidth \slideheight}
     \if {given(slideFile)}\slideCover\fi
-    \at anchor:baseline {(slidemargin, slideheight - slideabove)}{\slidePoints}
+    \at[anchor=baseline]{(slidemargin, slideheight - slideabove)}{\slidePoints}
     \if {slideKind = "text" and not given(slideFile)}
-      \at anchor:baseline {(slidemargin, slidefootbelow)}{\hbox to:{slideWide} {\inplace\slidefootstyle\slidefootlayout{\slideSection}{\the{slideNumber}}}}
+      \at[anchor=baseline]{(slidemargin, slidefootbelow)}{\hbox[to=slideWide]{\inplace\slidefootstyle\slidefootlayout{\slideSection}{\the{slideNumber}}}}
     \fi
     \if {slideTitled}
       \set slideHeadY = {slideabove + slideHeadLead}
       \if {given(slideFile)}\set slideHeadY = {slideY - slidetitlesep - slideHeadMore}\fi
-      \at anchor:baseline {(slidemargin, slideheight - slideHeadY)}{\box slideHead}
+      \at[anchor=baseline]{(slidemargin, slideheight - slideHeadY)}{\box slideHead}
     \fi
-    \at anchor:baseline {(slidemargin, slideheight - slideY - slideBodyLead)}{\box slideText}
+    \at[anchor=baseline]{(slidemargin, slideheight - slideY - slideBodyLead)}{\box slideText}
   }
 }
 
 // What points to the slide: a line of the contents for the section that begins with it, and the outline.
-\def slidePoints {
+\newcommand{\slidePoints}{
   \if {slideListed}
     \contentsentry{1}{\slideListedNumber}{\slideSection}
     \global\set slideListed {0}
   \fi
   \if {slideTitled}
-    \pdfbookmark level:{\if {given(slideSection)}2\else 1\fi} {\currentlabelname}
+    \pdfbookmark[\if {given(slideSection)}2\else 1\fi]{\currentlabelname}
   \else\if {slideKind = "title"}
-    \pdfbookmark level:1 {\currentlabelname}
+    \pdfbookmark[1]{\currentlabelname}
   \fi\fi
 }
 
 // The picture that fills the slide, and what makes the words on it easy to read.
-\def slideCover {
+\newcommand{\slideCover}{
   \setbox slideImage \hbox{\includegraphics{\slideFile}}
   \set slideGrow = {max(slidewidth / wd("slideImage"), slideheight / ht("slideImage"))}
-  \at anchor:center {(slidewidth / 2, slideheight / 2)}{\scalebox{\slideGrow}{\box slideImage}}
+  \at[anchor=center]{(slidewidth / 2, slideheight / 2)}{\scalebox{\slideGrow}{\box slideImage}}
   \set slideShade = {slidebelow + slideNoteRoom + slideHigh}
   \if {slideTitled}\set slideShade = {slideShade + slidetitlesep + slideHeadMore + slideHeadLead}\fi
   \if {slideShade > slidebelow}
@@ -574,32 +573,32 @@
     \slideFade{\slideShade}
   \fi
 }
-\def slideFade high= {
-  \lineargradient from:{0 0} to:{0 \high} {\slidepicturefill transparent}
+\newcommand{\slideFade}[high: value]{
+  \lineargradient[from=0 0, to=0 \high]{\slidepicturefill transparent}
   \rect{0 0 \slidewidth \high}
 }
 
 // ---- Shipping --------------------------------------------------------------------
-\def slidePage step= {
-  \global\set pageno {\slideNumber}
+\newcommand{\slidePage}[step: value]{
+  \setcounter{page}{\slideNumber}
   \global\set slideShown {1}
-  \vbox to:0pt {\kern{-slideabove}\hbox to:0pt {\kern{-slidemargin}\atstep{step}{\copy slideCanvas}\hss}\vss}
+  \vbox[to=0pt]{\kern{-slideabove}\hbox[to=0pt]{\kern{-slidemargin}\atstep{step}{\copy slideCanvas}\hss}\vss}
   \newpage
   \global\set slideShown {0}
 }
 
-\def slideNotesPage {
-  \global\set pageno {\slideNumber}
+\newcommand{\slideNotesPage}{
+  \setcounter{page}{\slideNumber}
   \pagecolor{white}
   \noindent
-  \picture width:{hsize} height:{hsize / slidewidth * slideheight} {
-    \at anchor:below-left {0 0}{\scalebox{\the{hsize / slidewidth}}{\atstep{slideLast}{\copy slideCanvas}}}
-    \nofill\stroke{\slidenotesrulecolor}\linewidth{0.5pt}
+  \picture[width=hsize, height=hsize / slidewidth * slideheight]{
+    \at[anchor=below-left]{0 0}{\scalebox{\the{hsize / slidewidth}}{\atstep{slideLast}{\copy slideCanvas}}}
+    \nofill\stroke{\slidenotesrulecolor}\linethickness{0.5pt}
     \rect{0 0 \hsize {hsize / slidewidth * slideheight}}
   }
   \par
   \if {slideNoted}
-    \vskip\slidenotessep
+    \vspace{\slidenotessep}
     \unvbox slideNotes
     \global\set slideNoted {0}
   \fi
