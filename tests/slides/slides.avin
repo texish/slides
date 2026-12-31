@@ -217,7 +217,7 @@ wrongSlides()
   )
   assertEq(
     slideRefusal(slide("[steps=yes] a")),
-    "'yes' is not set; a text in an expression stands in quotes, \"yes\"",
+    raw"\begin{slide}: steps is true or false, not 'yes'; it is written [steps]",
   )
   assertEq(
     slideRefusal(raw"\begin{slide}a\begin{slide}b"),
