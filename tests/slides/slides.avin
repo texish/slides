@@ -208,6 +208,15 @@ columnWidths()
     assertNear(right - left, (across - gap) * part + gap, 0.2)
     assertNear(high, low, 0.01)
 
+@test("marks hang into the gap of columns where it has room for those of both sides")
+marksInColumns()
+  for (gap, hangs) in [("60pt", true), ("8pt", false)]
+    left(setup: string) -> real =
+      val body = s"\\begin{columns}[gap=$gap]a\\nextcolumn “right\\end{columns}"
+      slidePlace(once(slideLoad + setup + slide(body)), 0, "“right").0
+    val hang = left(raw"\microtypesetup{protrusion=false}") - left("")
+    assertEq(hang > 1.0, hangs, gap)
+
 @test("columns with place=middle have their middles on one line")
 middleColumns()
   body(place: string) -> string = slide(

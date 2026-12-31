@@ -436,6 +436,8 @@
 \newcommand{\slideColumnBegin}{
   \beginvbox slideTopBox
   \set hsize = {slideRoom * slideParts[slideColumn] / slidePartsSum}
+  // marks hang into the gap from both sides, and those at its left take up to twice as much as those at its right
+  \set protrusionroom = {slideGap / 1.5}
   \set leftskip {0pt}
   \noindent\par
 }
