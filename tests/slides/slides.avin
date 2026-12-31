@@ -86,6 +86,32 @@ titleSlides()
   )
   assertEq(slidePages(raw"\title{Lines}\author{Ann Lee}\maketitle"), ["LinesAnnLee"])
 
+@test("the title slide has no day that is not asked for, and no space for one")
+titleWithoutDate()
+  val given = raw"\title{Lines}\author{Ann Lee}"
+  assertEq(slidePages(raw"\date{May}\date{}" + given + raw"\titlepage"), ["LinesAnnLee"])
+  assert(slidePages(given + raw"\date{\today}\titlepage")(0) != "LinesAnnLee")
+  high(source: string) -> real =
+    slidePlace(once(slideLoad + source + raw"\titlepage"), 0, "Lines").1
+  assertNear(high(given), high(given + raw"\date{}"), 0.01)
+
+@test("the items of a list are as far apart as paragraphs, and those of the lists in it nearer")
+listSpaces()
+  val body = raw"One\par Two\begin{itemize}\item a\par b\item c\begin{itemize}\item d\par e\item f" +
+    raw"\begin{itemize}\item g\item h\end{itemize}\end{itemize}\end{itemize}"
+  val run = once(slideLoad + slide(body))
+  down(from: string, to: string) -> real = slidePlace(run, 0, to).1 - slidePlace(run, 0, from).1
+  val line = 1.3 * 14.0
+  for (from, to, more) in [
+    ("One", "Two", 0.55),
+    ("a", "b", 0.55),
+    ("b", "c", 0.55),
+    ("d", "e", 0.25),
+    ("e", "f", 0.25),
+    ("g", "h", 0.25),
+  ]
+    assertNear(down(from, to), line + more * 14.0, 0.01)
+
 @test("a section is a slide of its own, in the contents by its slide, and at the foot of the slides after it")
 sections()
   val talk = slide(raw"[Parts]\tableofcontents") + raw"\section{Bells}" + slide("Ring.")
@@ -162,7 +188,7 @@ listSteps()
 stepsOnce()
   val talk = slide(raw"[Bells]\label{b} One\footnote{low} \pause two\footnote{high}") +
     slide(raw"\autoref{b} \pageref{b} x\footnote{next}")
-  assertEq(slidePages(talk), ["1BellsOne11.low", "1BellsOne1two21.low2.high", "2Slide11x33.next"])
+  assertEq(slidePages(talk), ["1BellsOne11low", "1BellsOne1two21low2high", "2Slide11x33next"])
 
 @test("the mark of a footnote on a slide may be written like an option")
 footnoteMark() =
@@ -310,10 +336,14 @@ emOfTalk()
   measured(setup: string, name: string) -> real =
     lengthIn(once(slideLoad + setup + slide(raw"\global\set got = {" + name + " + 0pt}x")), "got")
   for (name, em) in [
-    ("listindent", 1.25),
-    ("subitemsep", -0.3),
+    ("leftmargini", 1.25),
+    ("leftmarginiv", 1.25),
+    ("parsep", 0.55),
+    ("subparsep", 0.25),
+    ("subsubparsep", 0.25),
     ("sublistabove", 0.25),
     ("sublistbelow", 0.25),
+    ("subsublistabove", 0.25),
     ("listabove", 0.55),
     ("listbelow", 0.55),
     ("parskip", 0.55),
@@ -321,7 +351,7 @@ emOfTalk()
   ]
     assertNear(measured("", name), em * 14.0)
     assertNear(measured(raw"\set slidesize {20pt}", name), em * 20.0)
-  assertNear(measured(raw"\set listindent {30pt}", "listindent"), 30.0)
+  assertNear(measured(raw"\set leftmargini {30pt}", "leftmargini"), 30.0)
 
 @test("the lengths of a package in em go by the size of the text where they are used")
 emOfPackages()

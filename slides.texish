@@ -102,12 +102,13 @@
 
 \set slidecolumngap {8mm}
 // The lengths of the text are in em and measured where they are used, so they go by the size of the text there. One that is
-// given with \set is measured where that stands: \set listindent {20pt}, but \renewcommand{\listindent}{1.5em}.
+// given with \set is measured where that stands: \set leftmargini {20pt}, but \renewcommand{\leftmargini}{1.5em}.
 \newcommand{\slideparagraphsep}{0.55em}              // between two paragraphs
 
 \set sectionslides {true}
 
-// Those of document, for slides.
+// Those of document, for slides. A title slide has a date where the document or its manifest gives one.
+\if {datesize = 1 and not given(document.date)}\date{}\fi
 \renewcommand{\titlestyle}{\normalfont\headingfont\fontsize{2.3 * slidesize}\bfseries\addfontfeatures{Numbers=Lining}\color{\slidecolor}}
 \renewcommand{\subtitlestyle}{\normalfont\fontsize{1.3 * slidesize}\color{\slidecolor}}
 \renewcommand{\authorstyle}{\normalfont\fontsize{\slidesize}\color{\slidecolor}}
@@ -138,11 +139,19 @@
 // A disc, in parts of the size of the text, at the middle of its small letters.
 \newcommand{\slideBullet}[part: value]{\raise{0.24em - part * 0.5em}\hbox{\picture{\nostroke\fill{\slideaccentcolor}\circle{{part * 0.5em} {part * 0.5em} {part * 0.5em}}}}}
 \renewcommand{\itemlabelstyle}{\color{\slideaccentcolor}}
-\renewcommand{\listindent}{1.25em}
-\set itemsep {0pt}                          // beside slideparagraphsep
-\renewcommand{\subitemsep}{-0.3em}
+\renewcommand{\leftmargini}{1.25em}          // how far a list is set in, at each of the levels
+\renewcommand{\leftmarginii}{\leftmargini}
+\renewcommand{\leftmarginiii}{\leftmargini}
+\renewcommand{\leftmarginiv}{\leftmargini}
+\set itemsep {0pt}                          // between two items, beside the space between paragraphs
+\set subitemsep {0pt}
+\renewcommand{\parsep}{\slideparagraphsep}   // between the paragraphs in a list
+\renewcommand{\subparsep}{0.25em}
+\renewcommand{\subsubparsep}{\subparsep}
 \renewcommand{\sublistabove}{0.25em}
 \renewcommand{\sublistbelow}{0.25em}
+\renewcommand{\subsublistabove}{\sublistabove}
+\renewcommand{\subsublistbelow}{\sublistbelow}
 \renewcommand{\listabove}{0.55em}
 \renewcommand{\listbelow}{0.55em}
 \renewcommand{\captionstyle}{\footnotesize\slideQuiet}
@@ -152,8 +161,9 @@
 
 // The contents are the names of the sections, with the number of the slide of each.
 \renewcommand{\contentssectionabove}{0.5em}
+\set slidecontentsnumbersep {8pt}           // from a number to the name
 \renewcommand{\contentssectionlayout}[num, title, page]{
-  \hbox[to={\hsize}, order=line]{\if {given(num)}{\color{\slideaccentcolor}\num}\hspace{\contentssectionnumbersep}\fi\title\hfil{\slideQuiet\page}}
+  \hbox[to={\hsize}, order=line]{\if {given(num)}{\color{\slideaccentcolor}\num}\hspace{\slidecontentsnumbersep}\fi\title\hfil{\slideQuiet\page}}
 }
 
 // Sizes go by that of the text.
@@ -301,11 +311,7 @@
   \setbox slideBody \vbox{
     \slideMeasure
     \set parskip {0pt}
-    \if {subtitlesize > 0}
-      \titleblocklayout{\doctitle}{\docsubtitle}{\docauthor}{\docdate}
-    \else
-      \titleblocklayout{\doctitle}{}{\docauthor}{\docdate}
-    \fi
+    \settitleblock
     \par
   }
   \slideShow
@@ -388,14 +394,14 @@
 
 // ---- Footnotes -------------------------------------------------------------------
 // They stand under the text of the slide, on the page. slideNoteRoom is the height that they take there, as the lines
-// their words fill, so that what has too little room left above them is known.
+// their words fill, so that what has too little room left above them is known. The first line begins 1.9125 of its size from the margin.
 \let\slideNote\footnote
 \renewcommand{\footnote}[mark=, words]{
   \if {slideInside and slideoutput != "notes"}
     \if {slideNoteRoom = 0}\global\set slideNoteRoom = {footnotesep + 9pt}\fi
     \set slideNoteSize = {slidesize * footnotescale}
-    \set slideNoteWide {\widthof{0. \words}}
-    \global\set slideNoteRoom = {slideNoteRoom + ceil(slideNoteWide * footnotescale / (slidewidth - 2 * slidemargin)) * slideNoteSize * footnoteleading}
+    \set slideNoteWide {\widthof{\words}}
+    \global\set slideNoteRoom = {slideNoteRoom + ceil((slideNoteWide + 1.9125 * slidesize) * footnotescale / (slidewidth - 2 * slidemargin)) * slideNoteSize * footnoteleading}
   \fi
   \if {given(mark)}\slideNote[{\mark}]{\words}\else\slideNote{\words}\fi
 }

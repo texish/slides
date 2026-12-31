@@ -66,7 +66,7 @@ The title is first where there is one.
 \titlepage[picture=file]
 ```
 
-Makes a slide of `\title`, `\subtitle`, `\author` and `\date`. `\maketitle` does the same.
+Makes a slide of `\title`, `\subtitle`, `\author` and `\date`. `\maketitle` does the same. Without a `\date` there is none on it, where `document` prints the day; `\date{\today}` prints it here. A date in the project's manifest is printed too.
 
 `\alert{words}` sets words in the accent color. `\footnote` puts its note at the foot of the slide.
 
@@ -218,8 +218,11 @@ For slides that are not as wide, `\set slidewidth {120mm}` gives the form 4:3.
 | `\slidefootstyle` | the foot | 0.68 of the size |
 | `\slidefootlayout{section}{num}` | its arrangement | the part at the left, the number at the right |
 | `slideparagraphsep` | between paragraphs | 0.55em |
-| `listindent` | how far a list is set in | 1.25em |
+| `leftmargini` | how far a list is set in; `leftmarginii` to `leftmarginiv`, for the lists in it, are the same | 1.25em |
 | `listabove`, `listbelow` | above a list and below it, beside `slideparagraphsep` | 0.55em |
+| `parsep` | between the items of a list and between their paragraphs | `slideparagraphsep` |
+| `sublistabove`, `sublistbelow`, `subparsep` | the same for a list in a list, at every level | 0.25em |
+| `slidecontentsnumbersep` | from the number of a part to its name in the contents | 8pt |
 | `slidecolumngap` | between columns | 8mm |
 | `sectionslides` | `true` or `false`: a slide for each `\section` | `true` |
 | `\slidename` | the word `\autoref` has for a slide | Slide |
@@ -228,8 +231,8 @@ For slides that are not as wide, `\set slidewidth {120mm}` gives the form 4:3.
 | `slidenotesrulecolor` | the line around the slide there | #b8b8b8 |
 | `\slidenotesstyle` | the notes | 13pt |
 
-A length in em goes by the size of the text where it is used, so these grow with `slidesize`. To give one in em write `\renewcommand{\listindent}{2em}`;
-`\set listindent {2em}` measures it at once, where it stands.
+A length in em goes by the size of the text where it is used, so these grow with `slidesize`. To give one in em write `\renewcommand{\leftmargini}{2em}`;
+`\set leftmargini {2em}` measures it at once, where it stands.
 
 The typeface is Alegreya Sans, and another where the document says so, `\setmainfont{EB Garamond}`, before `\usepackage{slides}` or after it. The title slide has the styles and spaces of the
 [title of `document`](https://github.com/texish/texish/blob/v0.0.5/docs/reference/packages/document.md#the-title-and-the-abstract), and the slide of a section those of its headings. `\sectionsnumbered` is 0; `\renewcommand{\sectionsnumbered}{1}` numbers the parts.
